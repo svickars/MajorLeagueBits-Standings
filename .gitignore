@@ -1,0 +1,5 @@
+# Major League Standings
+*.webp
+.env
+pixlet_0.34.0_linux_amd64.tar.gz
+LICENSE.txt
