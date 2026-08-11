@@ -1,0 +1,8 @@
+---
+id: major-league-standings
+name: Major League Standings
+summary: MLB division and wild card standings
+desc: Paginated MLB standings for a selected division or wild card race — team logos, records, and games back.
+author: svickars
+file: major_league_standings.star
+package: major-league-standings

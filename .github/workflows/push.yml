@@ -1,0 +1,41 @@
+name: Push Major League Standings to Tidbyt
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    env:
+      TIDBYT_API_TOKEN: ${{ secrets.TIDBYT_API_TOKEN }}
+      TIDBYT_DEVICE_ID: ${{ vars.TIDBYT_DEVICE_ID }}
+      TIDBYT_INSTALLATION_ID: ${{ vars.TIDBYT_INSTALLATION_ID || 'MajorLeagueStandings' }}
+      DIVISION: ${{ vars.DIVISION || 'al_east' }}
+      ROTATION_SPEED: ${{ vars.ROTATION_SPEED || '5' }}
+      TIMEZONE: ${{ vars.TIMEZONE || 'America/Vancouver' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate configuration
+        run: |
+          if [[ -z "${TIDBYT_API_TOKEN}" ]]; then
+            echo "Missing secret: TIDBYT_API_TOKEN" >&2
+            exit 1
+          fi
+          if [[ -z "${TIDBYT_DEVICE_ID}" ]]; then
+            echo "Missing variable: TIDBYT_DEVICE_ID" >&2
+            exit 1
+          fi
+
+      - name: Install Pixlet
+        run: |
+          curl -LO https://github.com/tidbyt/pixlet/releases/download/v0.34.0/pixlet_0.34.0_linux_amd64.tar.gz
+          tar -xvf pixlet_0.34.0_linux_amd64.tar.gz
+          sudo mv pixlet /usr/local/bin/pixlet
+
+      - name: Render and push
+        run: |
+          chmod +x push.sh
+          ./push.sh
